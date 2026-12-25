@@ -76,6 +76,19 @@ export type ExplorerWireOptions = {
 
 /** WHY: do not import StorageKeys from the lure barrel — com/app.js letters desync. */
 const EXPLORER_PATH_LS_KEYS = ["view-explorer-path", "rs-explorer-path"] as const;
+
+let explorerOpenPathBound = false;
+/** Settings → Explorer storage can request a mounted SAF path from another view. */
+const bindExplorerOpenPath = (): void => {
+    if (explorerOpenPathBound || typeof window === "undefined") return;
+    explorerOpenPathBound = true;
+    window.addEventListener("cwsp:explorer-open-path", (event) => {
+        const path = String((event as CustomEvent)?.detail?.path || "").trim();
+        if (!path) return;
+        const fm = document.querySelector("ui-file-manager") as LocalFileManager | null;
+        if (fm?.navigate) void fm.navigate(path);
+    });
+};
 const lsGet = (key: string): string => {
     try {
         return String(globalThis?.localStorage?.getItem?.(key) || "").trim();
@@ -934,6 +947,7 @@ export function wireExplorerSubtree(
     shellRoot: HTMLElement,
     wireOpts: ExplorerWireOptions
 ): { cleanup: () => void; fileManager: LocalFileManager | null } {
+    bindExplorerOpenPath();
     const injectMerged = mergeExplorerInject(getRegisteredExplorerInject(), wireOpts.inject);
     const ac = new AbortController();
     const { signal } = ac;
