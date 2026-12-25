@@ -57,6 +57,7 @@ import {
     type OpenSink
 } from "com/config/open-policy";
 import { isBookmarksPath } from "fl-ui/explorer/Operative";
+import { iconFor } from "fl-ui/explorer/utils";
 
 export type LocalFileManager = HTMLElement & {
     path: string;
@@ -548,7 +549,9 @@ function setupExplorerEvents(
         const cell = observe(guessNextShortcutCell());
         const shortcut = createEmptySpeedDialItem(cell);
         shortcut.label.value = name;
-        shortcut.icon.value = isDir ? "folder" : "file-text";
+        shortcut.icon.value = isDir
+            ? "folder"
+            : iconFor({ name, kind: "file", type: file?.type }, file?.type);
         const action = isDir ? "open-path" : "open-link";
         shortcut.action = action;
         addSpeedDialItem(shortcut);
