@@ -148,7 +148,7 @@ const guessMimeFromName = (name: string): string => {
 };
 
 const isNativeStorageVirtualPath = (path: string): boolean =>
-    /^\/(?:sdcard|saf)(?:\/|$)/i.test(String(path || "").trim());
+    /^\/(?:sdcard|saf|saf-mounts)(?:\/|$)/i.test(String(path || "").trim());
 
 /** Site / OPFS / mount paths the viewer can fetch without a File blob. */
 const canOpenExplorerSrc = (path: string): boolean =>
@@ -527,16 +527,23 @@ function setupExplorerEvents(
             showMessage("Nothing to pin");
             return;
         }
-        const path = `${explorer?.path || "/"}${name}`;
+        const base = String(explorer?.path || "/");
+        const rawPath = String((item as { path?: string } | undefined)?.path || "").trim()
+            || `${base.endsWith("/") ? base : `${base}/`}${name}`;
+        const isDir = item?.kind === "directory" || rawPath.endsWith("/");
+        const path = isDir && !rawPath.endsWith("/") ? `${rawPath}/` : rawPath;
         const cell = observe(guessNextShortcutCell());
         const shortcut = createEmptySpeedDialItem(cell);
         shortcut.label.value = name;
-        shortcut.icon.value = item?.kind === "directory" ? "folder" : "file-text";
-        shortcut.action = "open-link";
+        shortcut.icon.value = isDir ? "folder" : "file-text";
+        const action = isDir ? "open-path" : "open-link";
+        shortcut.action = action;
         addSpeedDialItem(shortcut);
-        const meta = ensureSpeedDialMeta(shortcut.id, { action: "open-link" });
-        meta.action = "open-link";
-        meta.href = path;
+        const meta = ensureSpeedDialMeta(shortcut.id, { action });
+        meta.action = action;
+        meta.path = path;
+        meta.kind = isDir ? "directory" : "file";
+        if (!isDir) meta.href = path;
         meta.description = `Pinned from Explorer: ${path}`;
         const pinSink = resolveExplorerOpenSink(
             peekOpenPolicy(),
@@ -544,7 +551,8 @@ function setupExplorerEvents(
             isCwspNativeHost()
         );
         const pinTarget = sinkToOpenLinkTarget(pinSink);
-        if (pinTarget) meta.openLinkTarget = pinTarget;
+        if (isDir) meta.openLinkTarget = "explorer";
+        else if (pinTarget) meta.openLinkTarget = pinTarget;
         persistSpeedDialItems();
         persistSpeedDialMeta();
         showMessage(`Pinned ${name} to Home`);
