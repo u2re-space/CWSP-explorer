@@ -11,6 +11,7 @@ import { createPanelUnderShadow, type UnderlyingShadow } from "@fest-lib/lure";
 import type { FileEntryItem } from "./Operative";
 import { canReceiveIncomingPath } from "./Operative";
 import { resolveOverlayMountPoint } from "boot/shell-slots";
+import { exitElementViaLayer } from "fl-ui/containers/motion";
 import { entryKey, entryKind } from "./utils";
 
 
@@ -591,14 +592,27 @@ const placeMenu = (menu: HTMLElement, x: number, y: number): void => {
     menu.style.top = `${Math.min(Math.max(8, y), maxY)}px`;
 };
 
+const retireMenuElement = (menu: HTMLElement, layer: HTMLElement | null): void => {
+    if (!layer) {
+        menu.remove();
+        return;
+    }
+    const cleanup = (): void => {
+        if (!layer.isConnected) return;
+        if (layer === menuLayer) return;
+        if (layer.childElementCount === 0) layer.remove();
+    };
+    void exitElementViaLayer(menu, { onFinished: cleanup, onCancelled: cleanup });
+};
+
 const closeSubmenusFromDepth = (depth: number): void => {
     clearTimersFromDepth(depth);
     for (const [key, submenu] of Array.from(submenuByDepth.entries())) {
         if (key >= depth) {
             detachMenuUnderShadow(submenu);
-            submenu.remove();
             submenuByDepth.delete(key);
             submenuAnchorByDepth.delete(key);
+            retireMenuElement(submenu, menuLayer);
         }
     }
 };
@@ -766,18 +780,32 @@ const buildMenuElement = (
     return menu;
 };
 
-export const closeUnifiedContextMenu = (): void => {
+export const closeUnifiedContextMenu = (options?: { immediate?: boolean }): void => {
     clearCleanup();
     clearTimersFromDepth(0);
-    closeSubmenusFromDepth(1);
+    const layer = menuLayer;
+    const menus: HTMLElement[] = [];
+    if (rootMenu) menus.push(rootMenu);
+    for (const submenu of submenuByDepth.values()) {
+        if (submenu && submenu !== rootMenu) menus.push(submenu);
+    }
     submenuByDepth.clear();
     submenuAnchorByDepth.clear();
     destroyMenuUnderShadows();
-    rootMenu?.remove();
     rootMenu = null;
-    menuLayer?.remove();
     menuLayer = null;
     menuSession += 1;
+    if (!layer) return;
+    if (options?.immediate) {
+        for (const menu of menus) menu.remove();
+        layer.remove();
+        return;
+    }
+    if (!menus.length) {
+        layer.remove();
+        return;
+    }
+    for (const menu of menus) retireMenuElement(menu, layer);
 };
 
 export const openUnifiedContextMenu = (request: ContextMenuOpenRequest): void => {
@@ -788,7 +816,8 @@ export const openUnifiedContextMenu = (request: ContextMenuOpenRequest): void =>
     }
 
     ensureStyle();
-    closeUnifiedContextMenu();
+    closeUnifiedContextMenu({ immediate: true });
+    document.querySelectorAll<HTMLElement>("[data-exit-ghost].cw-context-menu").forEach((node) => node.remove());
     const session = menuSession;
 
     const mount =
