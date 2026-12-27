@@ -1,10 +1,10 @@
 {
-    "id": "/",
+    "id": "../",
     "name": "CWSP-explorer",
     "short_name": "Explorer",
-    "description": "CWSP-explorer file manager (explorer.u2re.space)",
-    "start_url": "/",
-    "scope": "/",
+    "description": "CWSP-explorer file manager (u2eo.ru/apps/explorer/)",
+    "start_url": "../",
+    "scope": "../",
     "display": "standalone",
     "display_override": [
         "window-controls-overlay",
@@ -16,19 +16,19 @@
     "categories": ["utilities", "productivity"],
     "icons": [
         {
-            "src": "/pwa/icons/icon.svg",
+            "src": "icons/icon.svg",
             "sizes": "512x512",
             "type": "image/svg+xml",
             "purpose": "any"
         },
         {
-            "src": "/pwa/icons/icon.png",
+            "src": "icons/icon.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/pwa/icons/maskable.png",
+            "src": "icons/maskable.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
@@ -36,7 +36,7 @@
     ],
     "file_handlers": [
         {
-            "action": "/",
+            "action": "../",
             "accept": {
                 "text/*": [".txt", ".text", ".log", ".csv", ".tsv", ".md", ".markdown"],
                 "application/json": [".json"],
@@ -46,7 +46,7 @@
         }
     ],
     "share_target": {
-        "action": "/share-target",
+        "action": "../share-target",
         "method": "POST",
         "enctype": "multipart/form-data",
         "params": {
@@ -70,5 +70,57 @@
     "handle_links": "preferred",
     "launch_handler": {
         "client_mode": "navigate-new"
-    }
+    },
+    "related_applications": [
+        {
+            "platform": "webapp",
+            "id": "https://u2eo.ru/apps/explorer/",
+            "url": "https://u2eo.ru/apps/explorer/pwa/manifest.json"
+        },
+        {
+            "platform": "webapp",
+            "id": "https://u2eo.ru/apps/",
+            "url": "https://u2eo.ru/apps/pwa/manifest.json"
+        },
+        {
+            "platform": "webapp",
+            "id": "https://u2eo.ru/apps/document/",
+            "url": "https://u2eo.ru/apps/document/pwa/manifest.json"
+        },
+        {
+            "platform": "webapp",
+            "id": "https://u2eo.ru/apps/process/",
+            "url": "https://u2eo.ru/apps/process/pwa/manifest.json"
+        },
+        {
+            "platform": "webapp",
+            "id": "https://u2eo.ru/apps/transfer/",
+            "url": "https://u2eo.ru/apps/transfer/pwa/manifest.json"
+        },
+        {
+            "platform": "play",
+            "id": "space.u2re.cw"
+        },
+        {
+            "platform": "play",
+            "id": "space.u2re.cwsp"
+        },
+        {
+            "platform": "play",
+            "id": "space.u2re.document"
+        },
+        {
+            "platform": "play",
+            "id": "space.u2re.explorer"
+        },
+        {
+            "platform": "play",
+            "id": "space.u2re.process"
+        },
+        {
+            "platform": "play",
+            "id": "space.u2re.calendar"
+        }
+    ],
+    "prefer_related_applications": false
 }
