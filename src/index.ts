@@ -14,6 +14,7 @@
 import type { ViewOptions, ViewLifecycle, BaseViewOptions } from "views/types";
 import { createViewConstructor, ViewBase } from "views/registry";
 import { loadAsAdopted, removeAdopted, scheduleBakeScreenColors, unbakeScreenColors } from "@fest-lib/style-lib";
+import { closeDialogWithMotion } from "fl-ui/containers/motion";
 import type { FileManager } from "fl-ui/explorer/FileManager";
 import type { ExplorerInjectApi } from "./inject";
 import type { LocalFileManager } from "./runtime";
@@ -352,10 +353,33 @@ export const CwViewExplorer = createViewConstructor(TAG, (Base: typeof ViewBase)
                 </form>`;
                 const strong = dialog.querySelector("strong");
                 if (strong) strong.textContent = label;
-                dialog.addEventListener("close", () => {
-                    const v = dialog.returnValue;
-                    dialog.remove();
-                    resolve(v === "open" || v === "save" ? v : "cancel");
+                let settled = false;
+                const finish = (value: string): void => {
+                    if (settled) return;
+                    settled = true;
+                    const choice = value === "open" || value === "save" ? value : "cancel";
+                    closeDialogWithMotion(dialog, () => {
+                        try {
+                            if (dialog.open) dialog.close();
+                        } catch {
+                            /* already closed */
+                        }
+                        dialog.remove();
+                        resolve(choice);
+                    });
+                };
+                const form = dialog.querySelector("form");
+                form?.addEventListener("submit", (ev) => {
+                    ev.preventDefault();
+                    const submitter = (ev as SubmitEvent).submitter as HTMLButtonElement | null;
+                    finish(String(submitter?.value || "cancel"));
+                });
+                dialog.addEventListener("cancel", (ev) => {
+                    ev.preventDefault();
+                    finish("cancel");
+                });
+                dialog.addEventListener("click", (ev) => {
+                    if (ev.target === dialog) finish("cancel");
                 });
                 (this.explorerRoot || document.body).appendChild(dialog);
                 if (typeof dialog.showModal === "function") dialog.showModal();
