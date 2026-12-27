@@ -14,7 +14,7 @@
 import type { ViewOptions, ViewLifecycle, BaseViewOptions } from "views/types";
 import { createViewConstructor, ViewBase } from "views/registry";
 import { loadAsAdopted, removeAdopted, scheduleBakeScreenColors, unbakeScreenColors } from "@fest-lib/style-lib";
-import { closeDialogWithMotion } from "fl-ui/containers/motion";
+import { closeDialogWithMotion, startDialogEnter } from "fl-ui/containers/motion";
 import type { FileManager } from "fl-ui/explorer/FileManager";
 import type { ExplorerInjectApi } from "./inject";
 import type { LocalFileManager } from "./runtime";
@@ -384,6 +384,7 @@ export const CwViewExplorer = createViewConstructor(TAG, (Base: typeof ViewBase)
                 (this.explorerRoot || document.body).appendChild(dialog);
                 if (typeof dialog.showModal === "function") dialog.showModal();
                 else dialog.show();
+                startDialogEnter(dialog);
             });
             if (choice === "open" && folder && this.wiredFileManager) {
                 void this.wiredFileManager.navigate(folder);

@@ -11,7 +11,7 @@ import { createPanelUnderShadow, type UnderlyingShadow } from "@fest-lib/lure";
 import type { FileEntryItem } from "./Operative";
 import { canReceiveIncomingPath } from "./Operative";
 import { resolveOverlayMountPoint } from "boot/shell-slots";
-import { exitElementViaLayer } from "fl-ui/containers/motion";
+import { exitElementViaLayer, startElementEnter } from "fl-ui/containers/motion";
 import { entryKey, entryKind } from "./utils";
 
 
@@ -659,6 +659,7 @@ const buildMenuElement = (
         menuLayer.appendChild(submenu);
         submenuByDepth.set(nextDepth, submenu);
         submenuAnchorByDepth.set(nextDepth, anchorButton);
+        startElementEnter(submenu);
 
         if (ENABLE_CSS_ANCHOR_POSITIONING && supportsAnchorPositioning) {
             menuSeed += 1;
@@ -845,6 +846,7 @@ export const openUnifiedContextMenu = (request: ContextMenuOpenRequest): void =>
     placeMenu(menu, request.x, request.y);
     // After place so fixed-bbox under-shadow tracks the final panel rect.
     attachMenuUnderShadow(menu);
+    startElementEnter(menu);
     const hydrateIcons = (): void => {
         if (session !== menuSession || !menu.isConnected) return;
         refreshContextMenuUiIcons(menu);
