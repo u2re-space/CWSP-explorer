@@ -72,12 +72,24 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="u2eo.ru" android:pathPrefix="/apps/explorer" />
+                <data android:scheme="https" android:host="www.u2eo.ru" android:pathPrefix="/apps/explorer" />
+                <data android:scheme="https" android:host="u2eo.ru" android:pathPrefix="/apps/files" />
+                <data android:scheme="https" android:host="www.u2eo.ru" android:pathPrefix="/apps/files" />
+                <data android:scheme="https" android:host="u2eo.ru" android:pathPrefix="/apps/fm" />
+                <data android:scheme="https" android:host="www.u2eo.ru" android:pathPrefix="/apps/fm" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="space.u2re.explorer" />
                 <data android:scheme="cwsp-exp" />
+                <data android:scheme="web+cwspexp" />
             </intent-filter>
             <!-- WHY: Transfer "Open in Folder" + system chooser use directory MIME, not our scheme. -->
             <intent-filter>
