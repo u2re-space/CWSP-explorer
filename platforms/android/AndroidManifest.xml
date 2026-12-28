@@ -77,6 +77,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="space.u2re.explorer" />
+                <data android:scheme="cwsp-exp" />
             </intent-filter>
             <!-- WHY: Transfer "Open in Folder" + system chooser use directory MIME, not our scheme. -->
             <intent-filter>
