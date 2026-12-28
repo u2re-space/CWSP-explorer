@@ -2064,7 +2064,6 @@ self.addEventListener?.('activate', (e: any) => {
     console.log('[SW] Activating service worker...');
     e?.waitUntil?.(
         Promise.all([
-            (self as any).clients?.claim?.(),
             (self as any).registration?.navigationPreload?.enable?.() ?? Promise.resolve(),
         ])
             .then(() => notifyClients("sw-activated"))

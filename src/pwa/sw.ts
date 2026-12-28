@@ -25,8 +25,8 @@ self.addEventListener("install", (event) => {
     event.waitUntil(self.skipWaiting());
 });
 
-self.addEventListener("activate", (event) => {
-    event.waitUntil(self.clients.claim());
+self.addEventListener("activate", () => {
+    // WHY: skip clients.claim() so an already-loaded page keeps its old chunk set until reload.
 });
 
 const isViteDevNoise = (url: URL): boolean => {
